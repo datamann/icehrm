@@ -1,0 +1,34 @@
+# Deploy with Dokploy's Docker Compose mode (not Docker Stack).
+# Source must include this project and docker/dokploy; see docs/dokploy.md.
+services:
+  icehrm:
+    build:
+      context: .
+      dockerfile: Dockerfile-dokploy
+    restart: unless-stopped
+    expose:
+      - "8080"
+    volumes:
+      - app_data:/var/www/html/app/data
+    networks:
+      - dokploy-network
+
+  icehrm-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile-dokploy
+    restart: unless-stopped
+    command: ["worker"]
+    healthcheck:
+      disable: true
+    volumes:
+      - app_data:/var/www/html/app/data
+    networks:
+      - dokploy-network
+
+volumes:
+  app_data:
+
+networks:
+  dokploy-network:
+    external: true
